@@ -215,7 +215,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_pdf(previous, service, card["remaining_uses"])
                 return
             if card["remaining_uses"] is not None and int(card["remaining_uses"]) < 1:
-                raise CardError("领取卡次数已用完，请使用新卡。")
+                raise CardError("领取卡次数已用完，请联系商家为原码补充次数。")
         except CardError as exc:
             self.send_json(403, {"error": str(exc)})
             return

@@ -30,7 +30,7 @@ create index if not exists lit_public_translation_deliveries_card_idx
 alter table public.lit_public_translation_cards enable row level security;
 alter table public.lit_public_translation_deliveries enable row level security;
 revoke all on public.lit_public_translation_cards, public.lit_public_translation_deliveries
-  from public, anon, authenticated;
+  from public;
 grant select, insert, update on public.lit_public_translation_cards to service_role;
 grant select, insert on public.lit_public_translation_deliveries to service_role;
 grant usage, select on sequence public.lit_public_translation_deliveries_id_seq to service_role;
@@ -109,11 +109,11 @@ end;
 $$;
 
 revoke all on function public.lit_save_public_translation_delivery(char(64),text,char(64),text)
-  from public, anon, authenticated;
+  from public;
 grant execute on function public.lit_save_public_translation_delivery(char(64),text,char(64),text)
   to service_role;
 revoke all on function public.lit_top_up_public_translation_card(char(64),integer)
-  from public, anon, authenticated;
+  from public;
 grant execute on function public.lit_top_up_public_translation_card(char(64),integer)
   to service_role;
 

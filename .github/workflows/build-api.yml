@@ -1,0 +1,25 @@
+name: Build independent translation API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to Tencent Cloud Container Registry
+        env:
+          REGISTRY_PASSWORD: ${{ secrets.TCR_PASSWORD }}
+        run: |
+          test -n "$REGISTRY_PASSWORD"
+          printf '%s' "$REGISTRY_PASSWORD" | docker login ccr.ccs.tencentyun.com --username 100055253244 --password-stdin
+      - name: Build and push
+        run: |
+          IMAGE=ccr.ccs.tencentyun.com/lit-translation/web-independent
+          docker build -t "$IMAGE:${GITHUB_SHA}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${GITHUB_SHA}"
+          docker push "$IMAGE:latest"
