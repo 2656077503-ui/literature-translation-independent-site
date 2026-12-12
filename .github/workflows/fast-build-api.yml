@@ -1,0 +1,32 @@
+name: Fast build independent translation API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install crane
+        run: go install github.com/google/go-containerregistry/cmd/crane@v0.20.6
+      - name: Log in to Tencent Cloud Container Registry
+        env:
+          REGISTRY_PASSWORD: ${{ secrets.TCR_PASSWORD }}
+        run: |
+          test -n "$REGISTRY_PASSWORD"
+          printf '%s' "$REGISTRY_PASSWORD" | docker login ccr.ccs.tencentyun.com --username 100055253244 --password-stdin
+      - name: Append application files to existing image
+        run: |
+          mkdir -p /tmp/independent-layer/app
+          cp server.py translation_cards.py input_normalizer.py babeldoc_worker.py figure_localizer.py translation_qa.py /tmp/independent-layer/app/
+          cp -a dist /tmp/independent-layer/app/
+          tar -C /tmp/independent-layer -cf /tmp/independent-layer.tar app
+          "$HOME/go/bin/crane" append \
+            -b ccr.ccs.tencentyun.com/lit-translation/web@sha256:57fd64dba99c9c750f58d88ec7c3720f0c9d5b3fb0971ff10bd063a1291f5403 \
+            -f /tmp/independent-layer.tar \
+            -t ccr.ccs.tencentyun.com/lit-translation/web-independent:fast-${GITHUB_SHA}
